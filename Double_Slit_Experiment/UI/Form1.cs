@@ -40,35 +40,28 @@ namespace Double_Slit_Experiment
             prop.SetValue(panel1, true, null);
             prop.SetValue(panel2, true, null);
 
-            trackBar2.Minimum = Validation.MinWavelength;
-            trackBar2.Maximum = Validation.MaxWavelength;
 
-            trackBar3.Minimum = Validation.MinSlitWidth;
-            trackBar3.Maximum = Validation.MaxSlitWidth;
-
-            trackBar4.Minimum = Validation.MinSlitDistance;
-            trackBar4.Maximum = Validation.MaxSlitDistance;
+            prop.SetValue(panel2, true, null);
 
             button1.BackColor = Color.Red;
             timer1.Enabled = false;
             timer1.Interval = 15;       // ~60 fps
 
             // wavelength slider: values in nm (visible light)
-            trackBar2.Minimum = 380;
-            trackBar2.Maximum = 750;
+            trackBar2.Minimum = Validation.MinWavelength;
+            trackBar2.Maximum = Validation.MaxWavelength;
             trackBar2.Value = 430;
             trackBar2.TickFrequency = 20;
 
             // slit width slider (pixels)
-            trackBar3.Minimum = 10;
-            trackBar3.Maximum = 60;
+            trackBar3.Minimum = Validation.MinSlitWidth;
+            trackBar3.Maximum = Validation.MaxSlitWidth;
             trackBar3.Value = simulation.SlitWidth;
             trackBar3.TickFrequency = 5;
 
             // slit distance slider (pixels)
-            // the minimum (80) is bigger than the maximum width (60), so the slits never overlap
-            trackBar4.Minimum = 80;
-            trackBar4.Maximum = 160;
+            trackBar4.Minimum = Validation.MinSlitDistance;
+            trackBar4.Maximum = Validation.MaxSlitDistance;
             trackBar4.Value = simulation.SlitDistance;
             trackBar4.TickFrequency = 10;
 
