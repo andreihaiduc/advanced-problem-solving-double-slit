@@ -69,8 +69,14 @@ The application has 3 layers. Each layer uses only the layers below it.
 What happens when a slider is moved:
 
 ```text
-UI reads the value -> Services check it and compute the waves -> Maths gives sin, cos, sqrt -> UI draws the result
+Form1 reads the value
+  -> Services check it and compute the waves, using our own Maths
+  -> the renderers draw the result
 ```
+
+Each class has a single responsibility. For example, `Form1` only reacts to the user,
+`SimulationRenderer` only draws the experiment and `WaveSimulation` only computes the waves.
+The Services layer does not know anything about windows, buttons or colors.
 
 The maths layer is written from scratch:
 
@@ -87,12 +93,15 @@ Double_Slit_Experiment.slnx
 ├── Double_Slit_Experiment
 │   ├── Program.cs                   starts the application
 │   ├── UI
-│   │   └── Form1.cs                 window, controls and drawing
+│   │   ├── Form1.cs                 window, buttons and sliders
+│   │   ├── SimulationRenderer.cs    draws the waves and the photons
+│   │   ├── GraphRenderer.cs         draws the intensity graph
+│   │   └── LightColor.cs            wavelength to color
 │   ├── Services
 │   │   ├── WaveSimulation.cs        waves and interference
 │   │   ├── ParticleSimulation.cs    photons sent one by one
 │   │   ├── Photon.cs                data of one photon
-│   │   ├── LightConverter.cs        wavelength to color and pixels
+│   │   ├── LightConverter.cs        wavelength to pixels
 │   │   └── Validation.cs            allowed values for all parameters
 │   └── Maths
 │       ├── Maths.cs
@@ -111,7 +120,7 @@ Double_Slit_Experiment.slnx
 Wrong values are stopped in 3 places:
 
 1. **Sliders:** the user can only choose values between the allowed limits.
-2. **Services and Maths:** every method checks the values it receives. A wrong value is refused
+2. **Services and Maths:** the values received from outside are checked. A wrong value is refused
    with a clear message and the simulation keeps the old values.
 3. **Window:** an unexpected error is shown in a message box and the application stays open.
 
@@ -151,7 +160,7 @@ The project has 49 unit tests, written with MSTest.
 |---|---|
 | `MathsTests` | sin, cos, square root, abs, min, max |
 | `ComplexTests` | operations with complex numbers |
-| `ValidationTests` | wrong values are refused by all the classes |
+| `ValidationTests` | wrong values are refused by the Services and Maths classes |
 
 To run them: **Test > Run All Tests** in Visual Studio.
 
@@ -160,6 +169,7 @@ To run them: **Test > Run All Tests** in Visual Studio.
 - [x] Wave simulation
 - [x] Particle mode
 - [x] Separate layers
+- [x] Drawing separated from the window
 - [x] Unit tests for the maths layer
 - [x] Validation of all input data
 - [ ] Tests for the services layer and coverage report

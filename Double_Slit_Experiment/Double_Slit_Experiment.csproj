@@ -62,6 +62,9 @@
     <Compile Include="Services\ParticleSimulation.cs" />
     <Compile Include="Services\Photon.cs" />
     <Compile Include="Services\WaveSimulation.cs" />
+    <Compile Include="UI\GraphRenderer.cs" />
+    <Compile Include="UI\LightColor.cs" />
+    <Compile Include="UI\SimulationRenderer.cs" />
     <EmbeddedResource Include="UI\Form1.resx">
       <DependentUpon>Form1.cs</DependentUpon>
     </EmbeddedResource>
