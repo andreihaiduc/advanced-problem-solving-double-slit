@@ -54,9 +54,12 @@
       <DependentUpon>Form1.cs</DependentUpon>
     </Compile>
     <Compile Include="Maths\Maths.cs" />
+    <Compile Include="Maths\RandomGenerator.cs" />
     <Compile Include="Program.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
     <Compile Include="Services\LightConverter.cs" />
+    <Compile Include="Services\ParticleSimulation.cs" />
+    <Compile Include="Services\Photon.cs" />
     <Compile Include="Services\WaveSimulation.cs" />
     <EmbeddedResource Include="Form1.resx">
       <DependentUpon>Form1.cs</DependentUpon>

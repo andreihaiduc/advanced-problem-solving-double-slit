@@ -11,7 +11,9 @@ namespace Double_Slit_Experiment
 {
     public partial class Form1 : Form
     {
-        WaveSimulation simulation = new WaveSimulation();   // the business logic
+        WaveSimulation simulation = new WaveSimulation();   // the business logic for waves
+        ParticleSimulation particles;                       // the business logic for photons
+        bool particleMode = false;                          // false = waves, true = photons
         Stopwatch clock = new Stopwatch();
 
         // ---- only for drawing ----
@@ -24,6 +26,7 @@ namespace Double_Slit_Experiment
         public Form1()
         {
             InitializeComponent();
+            particles = new ParticleSimulation(simulation, Environment.TickCount & 0xFFFF);
             this.WindowState = FormWindowState.Maximized;
             this.StartPosition = FormStartPosition.CenterScreen;
         }
@@ -69,6 +72,8 @@ namespace Double_Slit_Experiment
             trackBar4.Scroll += trackBar4_Scroll;
             trackBar4.MouseUp += Slits_MouseUp;
             radioButton1.CheckedChanged += Slits_CheckedChanged;
+            checkBox1.CheckedChanged += checkBox1_CheckedChanged;
+            button3.Click += button3_Click;
 
             label4.Text = "Slit width: " + trackBar3.Value + " px";
             label5.Text = "Slit distance: " + trackBar4.Value + " px";
@@ -90,7 +95,7 @@ namespace Double_Slit_Experiment
             label2.Text = "Wavelength: " + trackBar2.Value + " nm";
 
             BuildColors();
-            label1.Text = "Speed: " + simulation.Speed.ToString("0.0") + " periods/s";
+            ShowSpeed();
             PlaceControls();
         }
 
@@ -112,7 +117,16 @@ namespace Double_Slit_Experiment
             radioButton1.Location = new Point(15, 20);
             radioButton2.Location = new Point(140, 20);
 
-            button2.SetBounds(col2, row1 + 12, 140, 34);
+            button2.SetBounds(col2, row1 + 12, 100, 34);
+
+            // the Reset button and the Particles check box, next to the Colors button
+            button3.Parent = this;
+            button3.Text = "Reset";
+            button3.SetBounds(col2 + 110, row1 + 12, 100, 34);
+            checkBox1.Parent = this;
+            checkBox1.AutoSize = true;
+            checkBox1.Text = "Particles";
+            checkBox1.Location = new Point(col2 + 225, row1 + 18);
 
             // second row: speed and slit width
             int row2 = row1 + 58;
@@ -165,7 +179,38 @@ namespace Double_Slit_Experiment
             // speed between 0.2 and 3 periods per second
             double t = (trackBar1.Value - trackBar1.Minimum) / (double)(trackBar1.Maximum - trackBar1.Minimum);
             simulation.Speed = 0.2 + 2.8 * t;
-            label1.Text = "Speed: " + simulation.Speed.ToString("0.0") + " periods/s";
+            ShowSpeed();
+        }
+
+        // Waves are measured in periods per second, photons in photons per second.
+        void ShowSpeed()
+        {
+            if (particleMode)
+            {
+                label1.Text = "Speed: " + particles.PhotonsPerSecond().ToString("0") + " photons/s";
+            }
+            else
+            {
+                label1.Text = "Speed: " + simulation.Speed.ToString("0.0") + " periods/s";
+            }
+        }
+
+        // switches between waves and photons
+        private void checkBox1_CheckedChanged(object sender, EventArgs e)
+        {
+            particleMode = checkBox1.Checked;
+            ShowSpeed();
+            panel1.Invalidate();
+            panel2.Invalidate();
+        }
+
+        // the Reset button: the experiment starts again
+        private void button3_Click(object sender, EventArgs e)
+        {
+            simulation.Reset();
+            particles.Reset();
+            panel1.Invalidate();
+            panel2.Invalidate();
         }
 
         // while the slider moves, only the text changes
@@ -217,9 +262,10 @@ namespace Double_Slit_Experiment
             RefreshAll();
         }
 
-        // Shows the new data and redraws both panels.
+        // Called after a parameter changed: the old photons do not match the new waves anymore.
         void RefreshAll()
         {
+            particles.Reset();
             UpdateInfo();
             panel1.Invalidate();
             panel2.Invalidate();
@@ -234,7 +280,14 @@ namespace Double_Slit_Experiment
                 dt = 0.1;
             }
             clock.Restart();
-            simulation.Advance(dt);
+            if (particleMode)
+            {
+                particles.Advance(dt);
+            }
+            else
+            {
+                simulation.Advance(dt);
+            }
             panel1.Invalidate();
             panel2.Invalidate();    // redraw the graph
         }
@@ -279,6 +332,18 @@ namespace Double_Slit_Experiment
             }
             g.FillRectangle(brush, barrierX, wallTop, WaveSimulation.BarrierWidth, h - wallTop);
             brush.Dispose();
+
+            // the photons that are flying
+            if (particleMode)
+            {
+                SolidBrush photonBrush = new SolidBrush(waveColor);
+                for (int i = 0; i < particles.Flying.Count; i++)
+                {
+                    Photon p = particles.Flying[i];
+                    g.FillEllipse(photonBrush, (int)p.X - 3, (int)p.Y - 3, 6, 6);
+                }
+                photonBrush.Dispose();
+            }
 
             // outline of the screen (glass seen slightly from the side)
             int top = (int)(h * 0.06);
@@ -339,6 +404,17 @@ namespace Double_Slit_Experiment
             g.DrawString("0", small, Brushes.Gray, left + 2, gh - 18);
             g.DrawString("max", small, Brushes.Gray, right - 26, gh - 18);
 
+            // in the particle mode the graph shows the photons
+            if (particleMode)
+            {
+                if (simulation.Pattern != null)
+                {
+                    DrawPhotonGraph(g, small, left, plotW, gh);
+                }
+                small.Dispose();
+                return;
+            }
+
             // check if the light has reached the screen
             float maxLight = 0;
             if (screenLight != null)
@@ -387,6 +463,35 @@ namespace Double_Slit_Experiment
             small.Dispose();
         }
 
+        // Bars = photons counted on the screen, line = what the wave predicts.
+        void DrawPhotonGraph(Graphics g, Font small, int left, int plotW, int gh)
+        {
+            int h = simulation.Height;
+            double full = 0.75 * plotW;     // length of the longest predicted bar
+
+            SolidBrush barBrush = new SolidBrush(Color.FromArgb(140, waveColor));
+            for (int bin = 0; bin < particles.Bins.Length; bin++)
+            {
+                int length = (int)Maths.Min(particles.BarLength(bin) * full, plotW);
+                int top = bin * ParticleSimulation.BinSize * gh / h;
+                int bottom = (bin + 1) * ParticleSimulation.BinSize * gh / h;
+                g.FillRectangle(barBrush, left, top, length, bottom - top - 1);
+            }
+            barBrush.Dispose();
+
+            Point[] curve = new Point[h];
+            for (int y = 0; y < h; y++)
+            {
+                curve[y] = new Point(left + (int)(simulation.Pattern[y] * full), y * (gh - 1) / (h - 1));
+            }
+            Pen curvePen = new Pen(Color.FromArgb(40, 40, 40), 2);
+            g.DrawLines(curvePen, curve);
+            curvePen.Dispose();
+
+            g.DrawString("Photons: " + particles.HitY.Count + " / " + ParticleSimulation.MaxPhotons,
+                         small, Brushes.Black, left + 4, 20);
+        }
+
         // Called when the panel changes its size.
         void ResizeDrawing()
         {
@@ -401,6 +506,7 @@ namespace Double_Slit_Experiment
             backColor = panel1.BackColor.ToArgb();
 
             simulation.SetSize(w, h);
+            particles.Reset();
             UpdateInfo();
         }
 
@@ -426,13 +532,42 @@ namespace Double_Slit_Experiment
         // Turns the light computed by the simulation into an image.
         void RenderFrame()
         {
-            simulation.ComputeFrame();
+            if (!particleMode)
+            {
+                simulation.ComputeFrame();
+            }
             Parallel.For(0, simulation.Height, RenderRow);
+            if (particleMode)
+            {
+                DrawHits();
+            }
 
             Rectangle area = new Rectangle(0, 0, bitmap.Width, bitmap.Height);
             BitmapData data = bitmap.LockBits(area, ImageLockMode.WriteOnly, bitmap.PixelFormat);
             Marshal.Copy(pixels, 0, data.Scan0, pixels.Length);
             bitmap.UnlockBits(data);
+        }
+
+        // Draws a small dot (2 x 2 pixels) for each photon that hit the screen.
+        void DrawHits()
+        {
+            int w = simulation.Width;
+            int h = simulation.Height;
+            int color = waveColor.ToArgb();
+            for (int i = 0; i < particles.HitY.Count; i++)
+            {
+                double t = particles.HitX[i] / (double)WaveSimulation.ScreenWidth;
+                double scale = 1 - 0.12 * t;        // the same perspective as in ScreenPixel
+                int x = simulation.ScreenX + particles.HitX[i];
+                int y = (int)(h / 2 + (particles.HitY[i] - h / 2) * scale);
+                if (x < w - 1 && y < h - 1)
+                {
+                    pixels[y * w + x] = color;
+                    pixels[y * w + x + 1] = color;
+                    pixels[(y + 1) * w + x] = color;
+                    pixels[(y + 1) * w + x + 1] = color;
+                }
+            }
         }
 
         // Colors one row of pixels (row y).
@@ -444,6 +579,10 @@ namespace Double_Slit_Experiment
                 if (x >= simulation.ScreenX)
                 {
                     pixels[i] = ScreenPixel(x, y);                      // the screen on the right
+                }
+                else if (particleMode)
+                {
+                    pixels[i] = Color.Black.ToArgb();                   // the photons are drawn later
                 }
                 else
                 {
@@ -465,7 +604,12 @@ namespace Double_Slit_Experiment
                 return backColor;                             // above / below the glass
             }
 
-            double f = (0.12 + 0.88 * simulation.ScreenLight[srcY]) * (1 - 0.3 * t);
+            double light = 0;       // in the particle mode the screen is dark, only the photons light it
+            if (!particleMode)
+            {
+                light = simulation.ScreenLight[srcY];
+            }
+            double f = (0.12 + 0.88 * light) * (1 - 0.3 * t);
             Color col = Color.FromArgb((int)(waveColor.R * f), (int)(waveColor.G * f), (int)(waveColor.B * f));
             return col.ToArgb();
         }

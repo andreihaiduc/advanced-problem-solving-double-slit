@@ -24,6 +24,9 @@ namespace Double_Slit_Experiment
         public int[] SlitCenter { get; private set; }   // the row of the center of each slit
         public int[] Brightness { get; private set; }   // brightness of each pixel, 0..255
         public float[] ScreenLight { get; private set; } // light on each row of the screen, 0..1
+
+        public double[] Pattern { get; private set; }
+
         public int BrightFringes { get; private set; }  // how many bright fringes are on the screen
 
         public bool Busy { get; private set; }
@@ -78,6 +81,12 @@ namespace Double_Slit_Experiment
         public void Advance(double seconds)
         {
             phase = phase + 2 * Maths.PI * Speed * seconds;
+        }
+
+        // Starts the light again from the generator.
+        public void Reset()
+        {
+            phase = 0;
         }
 
         // Distance from the slits to the screen (L).
@@ -196,6 +205,16 @@ namespace Double_Slit_Experiment
                     screenMax = (float)light[y];
                 }
             }
+
+            // the same light, between 0 and 1: the chance that a photon lands on each row
+            double[] pattern = new double[Height];
+            for (int y = 0; y < Height; y++)
+            {
+                pattern[y] = light[y] / screenMax;
+            }
+            Pattern = pattern;
+
+
 
             // a bright fringe = a peak with at least 10% of the maximum light
             BrightFringes = 0;
