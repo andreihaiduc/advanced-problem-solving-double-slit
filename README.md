@@ -22,10 +22,11 @@ The user changes the light and the slits and sees the result on the screen in re
 2. [How it works](#how-it-works)
 3. [Architecture](#architecture)
 4. [Project structure](#project-structure)
-5. [Installation](#installation)
-6. [How to use](#how-to-use)
-7. [Tests](#tests)
-8. [Project status](#project-status)
+5. [Validation](#validation)
+6. [Installation](#installation)
+7. [How to use](#how-to-use)
+8. [Tests](#tests)
+9. [Project status](#project-status)
 
 ## Features
 
@@ -62,13 +63,13 @@ The application has 3 layers. Each layer uses only the layers below it.
 | Layer | Responsibility |
 |---|---|
 | **UI** | reads the buttons and sliders, draws the image and the graph |
-| **Services** | computes the waves and the photons |
+| **Services** | checks the parameters, computes the waves and the photons |
 | **Maths** | our own mathematical functions |
 
 What happens when a slider is moved:
 
 ```text
-UI reads the value -> Services compute the waves -> Maths gives sin, cos, sqrt -> UI draws the result
+UI reads the value -> Services check it and compute the waves -> Maths gives sin, cos, sqrt -> UI draws the result
 ```
 
 The maths layer is written from scratch:
@@ -84,23 +85,37 @@ The maths layer is written from scratch:
 ```text
 Double_Slit_Experiment.slnx
 ├── Double_Slit_Experiment
+│   ├── Program.cs                   starts the application
 │   ├── UI
 │   │   └── Form1.cs                 window, controls and drawing
 │   ├── Services
 │   │   ├── WaveSimulation.cs        waves and interference
 │   │   ├── ParticleSimulation.cs    photons sent one by one
 │   │   ├── Photon.cs                data of one photon
-│   │   └── LightConverter.cs        wavelength to color and pixels
+│   │   ├── LightConverter.cs        wavelength to color and pixels
+│   │   └── Validation.cs            allowed values for all parameters
 │   └── Maths
 │       ├── Maths.cs
 │       ├── Complex.cs
 │       └── RandomGenerator.cs
 ├── DoubleSlit.Tests
 │   ├── MathsTests.cs
-│   └── ComplexTests.cs
+│   ├── ComplexTests.cs
+│   └── ValidationTests.cs
 └── docs
     └── screenshots
 ```
+
+## Validation
+
+Wrong values are stopped in 3 places:
+
+1. **Sliders:** the user can only choose values between the allowed limits.
+2. **Services and Maths:** every method checks the values it receives. A wrong value is refused
+   with a clear message and the simulation keeps the old values.
+3. **Window:** an unexpected error is shown in a message box and the application stays open.
+
+The sliders and the simulation use the same limits, written in a single file, `Validation.cs`.
 
 ## Installation
 
@@ -123,13 +138,20 @@ Double_Slit_Experiment.slnx
 
 1. Press the red button on the light generator. It turns green and the light starts.
 2. Choose 2 or 3 slits.
-3. Move the sliders. The new value is applied when the mouse is released.
+3. Move the sliders with the mouse, the arrow keys or the mouse wheel.
+   When a slider is dragged, the new value is applied when the mouse is released.
 4. Tick **Particles** to see single photons.
 5. **Colors** changes the color of the light, **Reset** starts the experiment again.
 
 ## Tests
 
-The unit tests use MSTest and check the maths layer.
+The project has 49 unit tests, written with MSTest.
+
+| File | What it checks |
+|---|---|
+| `MathsTests` | sin, cos, square root, abs, min, max |
+| `ComplexTests` | operations with complex numbers |
+| `ValidationTests` | wrong values are refused by all the classes |
 
 To run them: **Test > Run All Tests** in Visual Studio.
 
@@ -139,7 +161,7 @@ To run them: **Test > Run All Tests** in Visual Studio.
 - [x] Particle mode
 - [x] Separate layers
 - [x] Unit tests for the maths layer
-- [ ] Validation of all input data
+- [x] Validation of all input data
 - [ ] Tests for the services layer and coverage report
 - [ ] Function documentation and user manual
 - [ ] Release with the ready-to-run application

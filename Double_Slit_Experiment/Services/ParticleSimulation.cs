@@ -1,4 +1,5 @@
-﻿using System.Collections.Generic;
+﻿using System;
+using System.Collections.Generic;
 
 namespace Double_Slit_Experiment
 {
@@ -22,6 +23,10 @@ namespace Double_Slit_Experiment
 
         public ParticleSimulation(WaveSimulation waves, int seed)
         {
+            if (waves == null)
+            {
+                throw new ArgumentNullException("waves");
+            }
             this.waves = waves;
             random = new RandomGenerator(seed);
             Reset();
@@ -47,6 +52,7 @@ namespace Double_Slit_Experiment
         // Sends new photons and moves the ones that are flying.
         public void Advance(double seconds)
         {
+            Validation.Check("Time step", seconds, 0, Validation.MaxTimeStep);
             if (waves.Pattern == null)
             {
                 return;     // the waves were not computed yet
@@ -119,6 +125,12 @@ namespace Double_Slit_Experiment
         // Length of a bar in the graph. 1 = as many photons as the wave predicts for the brightest row.
         public double BarLength(int bin)
         {
+            if (waves.Pattern == null)
+            {
+                throw new InvalidOperationException("The size of the panel was not set.");
+            }
+            Validation.Check("Bar number", bin, 0, Bins.Length - 1);
+
             double sum = 0;
             for (int y = 0; y < waves.Height; y++)
             {

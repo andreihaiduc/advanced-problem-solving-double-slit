@@ -108,9 +108,10 @@ namespace DoubleSlit.Tests
         }
 
         [TestMethod]
+        [ExpectedException(typeof(ArgumentException))]
         public void Sqrt_OfNegativeNumber()
         {
-            Assert.AreEqual(0, Maths.Sqrt(-9));
+            Maths.Sqrt(-9);
         }
     }
 }

@@ -19,6 +19,10 @@ namespace Double_Slit_Experiment
 
         public static Complex FromPolar(double r, double theta)
         {
+            if (double.IsNaN(r) || r < 0)
+            {
+                throw new ArgumentException("The length of a complex number cannot be negative.");
+            }
             return new Complex(r * Maths.Cos(theta), r * Maths.Sin(theta));
         }
 
@@ -44,6 +48,10 @@ namespace Double_Slit_Experiment
 
         public static Complex operator /(Complex a, double k)
         {
+            if (k == 0)
+            {
+                throw new DivideByZeroException("A complex number cannot be divided by zero.");
+            }
             return new Complex(a.Re / k, a.Im / k);
         }
     }

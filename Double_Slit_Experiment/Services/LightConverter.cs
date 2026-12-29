@@ -8,15 +8,7 @@ namespace Double_Slit_Experiment
         // Color of the light for a wavelength between 380 and 750 nm
         public static Color WavelengthToColor(int nm)
         {
-            // keep the wavelength inside the visible range, so the color is always valid
-            if (nm < 380)
-            {
-                nm = 380;
-            }
-            if (nm > 750)
-            {
-                nm = 750;
-            }
+            Validation.Check("Wavelength", nm, Validation.MinWavelength, Validation.MaxWavelength);
 
             double r = 0;
             double g = 0;
@@ -58,15 +50,7 @@ namespace Double_Slit_Experiment
         // Converts the wavelength from nm to pixels: 380 nm -> 20 px, 750 nm -> 80 px
         public static int NmToPixels(int nm)
         {
-            // keep the wavelength inside the visible range
-            if (nm < 380)
-            {
-                nm = 380;
-            }
-            if (nm > 750)
-            {
-                nm = 750;
-            }
+            Validation.Check("Wavelength", nm, Validation.MinWavelength, Validation.MaxWavelength);
             return 20 + (nm - 380) * 60 / 370;
         }
     }

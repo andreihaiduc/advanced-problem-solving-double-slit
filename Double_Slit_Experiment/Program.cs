@@ -1,7 +1,4 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Threading.Tasks;
 using System.Windows.Forms;
 
 namespace Double_Slit_Experiment
@@ -14,6 +11,9 @@ namespace Double_Slit_Experiment
         [STAThread]
         static void Main()
         {
+            // errors are sent to Form1.ShowError instead of closing the application
+            Application.SetUnhandledExceptionMode(UnhandledExceptionMode.CatchException);
+
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
             Application.Run(new Form1());

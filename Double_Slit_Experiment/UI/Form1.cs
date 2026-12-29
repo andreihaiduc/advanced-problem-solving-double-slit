@@ -22,11 +22,13 @@ namespace Double_Slit_Experiment
         int[] pixels;
         Bitmap bitmap;
         int backColor;                  // background color of the panel
+        string lastError = "";          // the last error message shown to the user
 
         public Form1()
         {
             InitializeComponent();
             particles = new ParticleSimulation(simulation, Environment.TickCount & 0xFFFF);
+            Application.ThreadException += ShowError;
             this.WindowState = FormWindowState.Maximized;
             this.StartPosition = FormStartPosition.CenterScreen;
         }
@@ -37,6 +39,15 @@ namespace Double_Slit_Experiment
             PropertyInfo prop = typeof(Panel).GetProperty("DoubleBuffered", BindingFlags.NonPublic | BindingFlags.Instance);
             prop.SetValue(panel1, true, null);
             prop.SetValue(panel2, true, null);
+
+            trackBar2.Minimum = Validation.MinWavelength;
+            trackBar2.Maximum = Validation.MaxWavelength;
+
+            trackBar3.Minimum = Validation.MinSlitWidth;
+            trackBar3.Maximum = Validation.MaxSlitWidth;
+
+            trackBar4.Minimum = Validation.MinSlitDistance;
+            trackBar4.Maximum = Validation.MaxSlitDistance;
 
             button1.BackColor = Color.Red;
             timer1.Enabled = false;
@@ -97,6 +108,21 @@ namespace Double_Slit_Experiment
             BuildColors();
             ShowSpeed();
             PlaceControls();
+        }
+
+        // Called for any error that was not expected: shows a message instead of closing the application.
+        void ShowError(object sender, System.Threading.ThreadExceptionEventArgs e)
+        {
+            // the same error is shown only once, even if it comes back at every frame
+            if (e.Exception.Message == lastError)
+            {
+                return;
+            }
+            lastError = e.Exception.Message;
+
+            timer1.Stop();
+            button1.BackColor = Color.Red;
+            MessageBox.Show(e.Exception.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
         // Places the controls under the simulation, on two columns, so everything fits on the monitor.
@@ -176,9 +202,9 @@ namespace Double_Slit_Experiment
 
         private void trackBar1_Scroll(object sender, EventArgs e)
         {
-            // speed between 0.2 and 3 periods per second
+            // the position of the slider, from 0 to 1, becomes a speed between the two limits
             double t = (trackBar1.Value - trackBar1.Minimum) / (double)(trackBar1.Maximum - trackBar1.Minimum);
-            simulation.Speed = 0.2 + 2.8 * t;
+            simulation.Speed = Validation.MinSpeed + (Validation.MaxSpeed - Validation.MinSpeed) * t;
             ShowSpeed();
         }
 
@@ -213,14 +239,24 @@ namespace Double_Slit_Experiment
             panel2.Invalidate();
         }
 
-        // while the slider moves, only the text changes
+        // while the slider is dragged, only the text changes
         private void trackBar2_Scroll(object sender, EventArgs e)
         {
             label2.Text = "Wavelength: " + trackBar2.Value + " nm";
+            if (Control.MouseButtons == MouseButtons.None)
+            {
+                ChangeWavelength();     // moved from the keyboard or with the mouse wheel
+            }
         }
 
         // when the mouse is released, the waves are recomputed once
         private void trackBar2_MouseUp(object sender, MouseEventArgs e)
+        {
+            ChangeWavelength();
+        }
+
+        // Reads the wavelength and sends it to the simulation.
+        void ChangeWavelength()
         {
             simulation.SetWavelength(LightConverter.NmToPixels(trackBar2.Value));
             waveColor = LightConverter.WavelengthToColor(trackBar2.Value);
@@ -231,11 +267,19 @@ namespace Double_Slit_Experiment
         private void trackBar3_Scroll(object sender, EventArgs e)
         {
             label4.Text = "Slit width: " + trackBar3.Value + " px";
+            if (Control.MouseButtons == MouseButtons.None)
+            {
+                ChangeSlits();          // moved from the keyboard or with the mouse wheel
+            }
         }
 
         private void trackBar4_Scroll(object sender, EventArgs e)
         {
             label5.Text = "Slit distance: " + trackBar4.Value + " px";
+            if (Control.MouseButtons == MouseButtons.None)
+            {
+                ChangeSlits();
+            }
         }
 
         // the mouse was released on the slit width or on the slit distance slider
@@ -304,7 +348,7 @@ namespace Double_Slit_Experiment
                 return;
             }
 
-            if (panel1.ClientSize.Width < 200 || panel1.ClientSize.Height < 200)
+            if (panel1.ClientSize.Width < Validation.MinWidth || panel1.ClientSize.Height < Validation.MinHeight)
             {
                 return;
             }

@@ -1,16 +1,28 @@
 ﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text;
-using System.Threading.Tasks;
-
 
 namespace Double_Slit_Experiment
 {
     public class Maths
     {
-
         public const double PI = 3.14159265358979323846;
+
+        // Stops if x is not a real number (NaN or infinity).
+        static void CheckNumber(double x)
+        {
+            if (double.IsNaN(x) || double.IsInfinity(x))
+            {
+                throw new ArgumentException("The value must be a finite number.");
+            }
+        }
+
+        // Epsilon is the accepted error. If it is too small, the loops would never end.
+        static void CheckEpsilon(double epsilon)
+        {
+            if (double.IsNaN(epsilon) || epsilon < 1e-14 || epsilon >= 1)
+            {
+                throw new ArgumentException("Epsilon must be at least 1e-14 and smaller than 1.");
+            }
+        }
 
         public static double Abs(double x)
         {
@@ -41,6 +53,9 @@ namespace Double_Slit_Experiment
 
         public static double Sin(double x, double epsilon = 1e-12)
         {
+            CheckNumber(x);
+            CheckEpsilon(epsilon);
+
             x = x % (2 * PI);
             if (x > PI)
             {
@@ -70,9 +85,15 @@ namespace Double_Slit_Experiment
 
         public static double Sqrt(double x, double epsilon = 1e-12)
         {
-            if (x <= 0)
+            CheckNumber(x);
+            CheckEpsilon(epsilon);
+            if (x < 0)
             {
-                return 0;
+                throw new ArgumentException("The square root of a negative number does not exist.");
+            }
+            if (x < 1e-300)
+            {
+                return 0;       // zero, or too close to zero to be measured
             }
 
             double g = x;
@@ -86,11 +107,5 @@ namespace Double_Slit_Experiment
             }
             return g;
         }
-
-
-
-
-
-
     }
 }

@@ -1,4 +1,5 @@
-﻿using System.Threading.Tasks;
+﻿using System;
+using System.Threading.Tasks;
 
 namespace Double_Slit_Experiment
 {
@@ -14,7 +15,19 @@ namespace Double_Slit_Experiment
         public int SlitCount { get; private set; }      // number of slits
         public int SlitWidth { get; private set; }      // width of one slit
         public int SlitDistance { get; private set; }   // distance between the centers of two slits
-        public double Speed { get; set; }               // periods per second
+        double speed;                                   // periods per second
+        public double Speed
+        {
+            get
+            {
+                return speed;
+            }
+            set
+            {
+                Validation.Check("Speed", value, Validation.MinSpeed, Validation.MaxSpeed);
+                speed = value;
+            }
+        }
 
         // ---- results, read by the interface ----
         public int Width { get; private set; }
@@ -54,6 +67,8 @@ namespace Double_Slit_Experiment
         // Changes the size of the simulated area.
         public void SetSize(int width, int height)
         {
+            Validation.Check("Panel width", width, Validation.MinWidth, Validation.MaxSize);
+            Validation.Check("Panel height", height, Validation.MinHeight, Validation.MaxSize);
             Width = width;
             Height = height;
             Prepare();
@@ -62,6 +77,7 @@ namespace Double_Slit_Experiment
         // Changes the wavelength and keeps the light front in the same place.
         public void SetWavelength(int lambda)
         {
+            Validation.Check("Wavelength in pixels", lambda, Validation.MinLambda, Validation.MaxLambda);
             double oldFront = phase * Lambda / (2 * Maths.PI);
             Lambda = lambda;
             phase = oldFront * 2 * Maths.PI / Lambda;
@@ -71,6 +87,9 @@ namespace Double_Slit_Experiment
         // Changes the slits.
         public void SetSlits(int count, int width, int distance)
         {
+            Validation.Check("Number of slits", count, Validation.MinSlits, Validation.MaxSlits);
+            Validation.Check("Slit width", width, Validation.MinSlitWidth, Validation.MaxSlitWidth);
+            Validation.Check("Slit distance", distance, Validation.MinSlitDistance, Validation.MaxSlitDistance);
             SlitCount = count;
             SlitWidth = width;
             SlitDistance = distance;
@@ -80,6 +99,7 @@ namespace Double_Slit_Experiment
         // Moves the light forward with the given time.
         public void Advance(double seconds)
         {
+            Validation.Check("Time step", seconds, 0, Validation.MaxTimeStep);
             phase = phase + 2 * Maths.PI * Speed * seconds;
         }
 
@@ -230,6 +250,11 @@ namespace Double_Slit_Experiment
         // Computes the light for the current moment: ScreenLight and Brightness.
         public void ComputeFrame()
         {
+            if (ScreenLight == null)
+            {
+                throw new InvalidOperationException("The size of the panel was not set.");
+            }
+
             front = phase / k;
             cosPhase = (float)Maths.Cos(phase);
             sinPhase = (float)Maths.Sin(phase);

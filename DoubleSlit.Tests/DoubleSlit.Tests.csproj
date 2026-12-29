@@ -52,6 +52,7 @@
     <Compile Include="ComplexTests.cs" />
     <Compile Include="MathsTests.cs" />
     <Compile Include="Properties\AssemblyInfo.cs" />
+    <Compile Include="ValidationTests.cs" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

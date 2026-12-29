@@ -1,4 +1,6 @@
-﻿namespace Double_Slit_Experiment
+﻿using System;
+
+namespace Double_Slit_Experiment
 {
     // Our own random numbers (linear congruential generator):
     // each number is computed from the previous one.
@@ -9,6 +11,10 @@
         // The same seed always gives the same numbers (useful for tests).
         public RandomGenerator(int seed)
         {
+            if (seed < 0)
+            {
+                throw new ArgumentException("The seed cannot be negative.");
+            }
             state = seed;
         }
 
