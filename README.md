@@ -26,7 +26,8 @@ The user changes the light and the slits and sees the result on the screen in re
 6. [Installation](#installation)
 7. [How to use](#how-to-use)
 8. [Tests](#tests)
-9. [Project status](#project-status)
+9. [Code coverage](#code-coverage)
+10. [Project status](#project-status)
 
 ## Features
 
@@ -96,7 +97,8 @@ Double_Slit_Experiment.slnx
 │   │   ├── Form1.cs                 window, buttons and sliders
 │   │   ├── SimulationRenderer.cs    draws the waves and the photons
 │   │   ├── GraphRenderer.cs         draws the intensity graph
-│   │   └── LightColor.cs            wavelength to color
+│   │   ├── LightColor.cs            wavelength to color
+│   │   └── Themes.cs                colors and fonts of the window
 │   ├── Services
 │   │   ├── WaveSimulation.cs        waves and interference
 │   │   ├── ParticleSimulation.cs    photons sent one by one
@@ -107,11 +109,10 @@ Double_Slit_Experiment.slnx
 │       ├── Maths.cs
 │       ├── Complex.cs
 │       └── RandomGenerator.cs
-├── DoubleSlit.Tests
-│   ├── MathsTests.cs
-│   ├── ComplexTests.cs
-│   └── ValidationTests.cs
+├── DoubleSlit.Tests                 one test file for each logic class
+├── coverage.runsettings             settings for the code coverage
 └── docs
+    ├── coverage                     code coverage report
     └── screenshots
 ```
 
@@ -145,7 +146,7 @@ The sliders and the simulation use the same limits, written in a single file, `V
 
 ## How to use
 
-1. Press the red button on the light generator. It turns green and the light starts.
+1. Press the red **OFF** button on the light generator. It turns green and the light starts.
 2. Choose 2 or 3 slits.
 3. Move the sliders with the mouse, the arrow keys or the mouse wheel.
    When a slider is dragged, the new value is applied when the mouse is released.
@@ -154,15 +155,42 @@ The sliders and the simulation use the same limits, written in a single file, `V
 
 ## Tests
 
-The project has 49 unit tests, written with MSTest.
+The project has 85 tests, written with MSTest: 81 unit tests and 4 integration tests.
 
-| File | What it checks |
-|---|---|
-| `MathsTests` | sin, cos, square root, abs, min, max |
-| `ComplexTests` | operations with complex numbers |
-| `ValidationTests` | wrong values are refused by the Services and Maths classes |
+| File | Tests | What it checks |
+|---|---|---|
+| `MathsTests` | 17 | sin, cos, square root, abs, min, max |
+| `ComplexTests` | 9 | operations with complex numbers |
+| `RandomGeneratorTests` | 3 | the random numbers are between 0 and 1 and evenly spread |
+| `ValidationTests` | 24 | wrong values are refused by the Services and Maths classes |
+| `LightConverterTests` | 3 | wavelength in nm to pixels |
+| `WaveSimulationTests` | 16 | position of the slits, bright and dark fringes, moving light |
+| `ParticleSimulationTests` | 9 | all the photons reach the screen and are counted |
+| `IntegrationTests` | 4 | the photons draw the same fringes as the waves |
 
 To run them: **Test > Run All Tests** in Visual Studio.
+
+## Code coverage
+
+The coverage is measured on the logic of the application: the **Services** and **Maths** layers.
+The window and the drawing (the UI folder) are not included.
+
+| Measure | Result |
+|---|---|
+| Lines executed by the tests | 427 of 427 (100%) |
+| Result shown by Visual Studio (blocks and lines) | 99.5% |
+
+Visual Studio shows a smaller value because it also counts the lines that were only partially executed.
+
+![Code coverage](docs/coverage/coverage.png)
+
+The full report is in `docs/coverage/html/index.html`. Download the project and open it in a browser
+to see every line of code.
+
+To measure it again:
+
+1. **Test > Configure Run Settings > Select Solution Wide runsettings File** and choose `coverage.runsettings`.
+2. **Test > Analyze Code Coverage for All Tests**.
 
 ## Project status
 
@@ -170,8 +198,8 @@ To run them: **Test > Run All Tests** in Visual Studio.
 - [x] Particle mode
 - [x] Separate layers
 - [x] Drawing separated from the window
-- [x] Unit tests for the maths layer
 - [x] Validation of all input data
-- [ ] Tests for the services layer and coverage report
+- [x] Unit and integration tests
+- [x] Code coverage report
 - [ ] Function documentation and user manual
 - [ ] Release with the ready-to-run application
