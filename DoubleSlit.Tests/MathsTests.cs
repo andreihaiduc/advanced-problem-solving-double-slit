@@ -61,6 +61,12 @@ namespace DoubleSlit.Tests
             Assert.AreEqual(Math.Sin(100), Maths.Sin(100), 0.000001);
         }
 
+        [TestMethod]
+        public void Sin_OfNegativeNumberSmallerThanMinusPi()
+        {
+            Assert.AreEqual(Math.Sin(-4), Maths.Sin(-4), 0.000001);
+        }
+
         // Cos
 
         [TestMethod]
