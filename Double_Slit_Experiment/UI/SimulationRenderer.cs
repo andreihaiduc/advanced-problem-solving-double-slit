@@ -1,4 +1,5 @@
 ﻿using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 using System.Threading.Tasks;
@@ -96,13 +97,20 @@ namespace Double_Slit_Experiment
         // The photons that are flying.
         void DrawPhotons(Graphics g)
         {
-            SolidBrush photonBrush = new SolidBrush(color);
+            g.SmoothingMode = SmoothingMode.AntiAlias;      // round photons
+            SolidBrush glow = new SolidBrush(Color.FromArgb(70, color));
+            SolidBrush body = new SolidBrush(color);
             for (int i = 0; i < particles.Flying.Count; i++)
             {
                 Photon p = particles.Flying[i];
-                g.FillEllipse(photonBrush, (int)p.X - 3, (int)p.Y - 3, 6, 6);
+                float x = (float)p.X;
+                float y = (float)p.Y;
+                g.FillEllipse(glow, x - 7, y - 7, 14, 14);
+                g.FillEllipse(body, x - 4, y - 4, 8, 8);
+                g.FillEllipse(Brushes.White, x - 1.5f, y - 1.5f, 3, 3);
             }
-            photonBrush.Dispose();
+            glow.Dispose();
+            body.Dispose();
         }
 
         // Outline of the screen (glass seen slightly from the side).

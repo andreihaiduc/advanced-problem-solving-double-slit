@@ -24,16 +24,17 @@ namespace Double_Slit_Experiment
             int h = simulation.Height;
 
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.Clear(Color.White);
+            g.Clear(Theme.Card);
 
             int left = 5;
             int right = gw - 6;
             int plotW = right - left;
 
-            Font small = new Font("Segoe UI", 8);
+            Font small = Theme.Small;
+            SolidBrush softBrush = new SolidBrush(Theme.SoftText);
 
             // vertical grid lines at 25%, 50% and 75% of the maximum
-            Pen gridPen = new Pen(Color.Gainsboro, 1);
+            Pen gridPen = new Pen(Theme.Line, 1);
             for (int i = 1; i < 4; i++)
             {
                 int gx = left + plotW * i / 4;
@@ -42,20 +43,19 @@ namespace Double_Slit_Experiment
             gridPen.Dispose();
 
             // dashed line at the center of the screen
-            Pen centerPen = new Pen(Color.Gray, 1);
+            Pen centerPen = new Pen(Theme.Line, 1);
             centerPen.DashStyle = DashStyle.Dash;
             g.DrawLine(centerPen, left, gh / 2, right, gh / 2);
             centerPen.Dispose();
 
             // frame of the graph
-            Pen framePen = new Pen(Color.Gray, 1);
+            Pen framePen = new Pen(Theme.Line, 1);
             g.DrawRectangle(framePen, left, 0, plotW, gh - 1);
             framePen.Dispose();
 
             // labels
-            g.DrawString("Intensity", small, Brushes.Black, left + 4, 4);
-            g.DrawString("0", small, Brushes.Gray, left + 2, gh - 18);
-            g.DrawString("max", small, Brushes.Gray, right - 26, gh - 18);
+            g.DrawString("0", small, softBrush, left + 2, gh - 18);
+            g.DrawString("max", small, softBrush, right - 26, gh - 18);
 
             // in the particle mode the graph shows the photons
             if (particleMode)
@@ -64,7 +64,7 @@ namespace Double_Slit_Experiment
                 {
                     DrawPhotonGraph(g, small, left, plotW, gh, color);
                 }
-                small.Dispose();
+                softBrush.Dispose();
                 return;
             }
 
@@ -82,8 +82,8 @@ namespace Double_Slit_Experiment
             }
             if (screenLight == null || h < 2 || maxLight < 0.01f)
             {
-                g.DrawString("No light on the screen yet", small, Brushes.Gray, left + 10, gh / 2 - 20);
-                small.Dispose();
+                g.DrawString("No light on the screen yet", small, softBrush, left + 10, gh / 2 - 20);
+                softBrush.Dispose();
                 return;
             }
 
@@ -104,16 +104,16 @@ namespace Double_Slit_Experiment
                 area[y + 1] = curve[y];
             }
             area[h + 1] = new Point(left, gh - 1);
-            SolidBrush fill = new SolidBrush(Color.FromArgb(90, color));
+            SolidBrush fill = new SolidBrush(Color.FromArgb(150, color));
             g.FillPolygon(fill, area);
             fill.Dispose();
 
             // the curve line
-            Pen curvePen = new Pen(Color.FromArgb(40, 40, 40), 2);
+            Pen curvePen = new Pen(Theme.Text, 2);
             g.DrawLines(curvePen, curve);
             curvePen.Dispose();
 
-            small.Dispose();
+            softBrush.Dispose();
         }
 
         // Bars = photons counted on the screen, line = what the wave predicts.
@@ -122,7 +122,7 @@ namespace Double_Slit_Experiment
             int h = simulation.Height;
             double full = 0.75 * plotW;     // length of the longest predicted bar
 
-            SolidBrush barBrush = new SolidBrush(Color.FromArgb(140, color));
+            SolidBrush barBrush = new SolidBrush(Color.FromArgb(200, color));
             for (int bin = 0; bin < particles.Bins.Length; bin++)
             {
                 int length = (int)Maths.Min(particles.BarLength(bin) * full, plotW);
@@ -137,12 +137,16 @@ namespace Double_Slit_Experiment
             {
                 curve[y] = new Point(left + (int)(simulation.Pattern[y] * full), y * (gh - 1) / (h - 1));
             }
-            Pen curvePen = new Pen(Color.FromArgb(40, 40, 40), 2);
+            Pen curvePen = new Pen(Theme.Text, 2);
             g.DrawLines(curvePen, curve);
             curvePen.Dispose();
 
-            g.DrawString("Photons: " + particles.HitY.Count + " / " + ParticleSimulation.MaxPhotons,
-                         small, Brushes.Black, left + 4, 20);
+            // the number of photons, in the top right corner
+            string text = "Photons: " + particles.HitY.Count + " / " + ParticleSimulation.MaxPhotons;
+            SolidBrush textBrush = new SolidBrush(Theme.Text);
+            float textWidth = g.MeasureString(text, small).Width;
+            g.DrawString(text, small, textBrush, left + plotW - textWidth - 4, 4);
+            textBrush.Dispose();
         }
     }
 }

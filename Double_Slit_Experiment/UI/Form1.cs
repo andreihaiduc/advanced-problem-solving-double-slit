@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Diagnostics;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Reflection;
 using System.Windows.Forms;
 
@@ -17,6 +18,8 @@ namespace Double_Slit_Experiment
         SimulationRenderer renderer;                        // draws the experiment in panel1
         GraphRenderer graph;                                // draws the graph in panel2
         Color waveColor;                                    // color of the light
+        Rectangle controlsCard;                             // the box behind the controls
+        Rectangle dataCard;                                 // the box behind the technical data
 
         string lastError = "";                              // the last error message shown to the user
 
@@ -73,20 +76,12 @@ namespace Double_Slit_Experiment
             radioButton1.CheckedChanged += Slits_CheckedChanged;
             checkBox1.CheckedChanged += checkBox1_CheckedChanged;
             button3.Click += button3_Click;
+            this.Paint += Form1_Paint;
+            this.Resize += Form1_Resize;
 
             label4.Text = "Slit width: " + trackBar3.Value + " px";
             label5.Text = "Slit distance: " + trackBar4.Value + " px";
 
-            // the graph is placed right next to the simulation, with the same height
-            panel2.Top = panel1.Top;
-            panel2.Height = panel1.Height;
-            panel2.Left = panel1.Right + 20;
-            panel2.Width = 220;
-
-            // the technical data is written under the graph
-            label3.AutoSize = true;
-            label3.Left = panel2.Left;
-            label3.Top = panel2.Bottom + 10;
             label3.Text = "";
 
             simulation.SetWavelength(LightConverter.NmToPixels(trackBar2.Value));
@@ -95,7 +90,50 @@ namespace Double_Slit_Experiment
 
             renderer.SetColor(waveColor);
             ShowSpeed();
+            ApplyTheme();
             PlaceControls();
+        }
+
+        // Sets the colors and the fonts of all the controls.
+        void ApplyTheme()
+        {
+            this.Text = "Double Slit Experiment";
+            this.BackColor = Theme.Background;
+            Theme.StyleTitleBar(this);
+            panel1.BackColor = Theme.Background;
+
+            Theme.Style(label1);
+            Theme.Style(label2);
+            Theme.Style(label3);
+            Theme.Style(label4);
+            Theme.Style(label5);
+            Theme.Style(trackBar1);
+            Theme.Style(trackBar2);
+            Theme.Style(trackBar3);
+            Theme.Style(trackBar4);
+            Theme.Style(groupBox1);
+            Theme.Style(radioButton1);
+            Theme.Style(radioButton2);
+            Theme.Style(checkBox1);
+            Theme.StyleButton(button2);
+            Theme.StyleButton(button3);
+
+            // the white corners of the generator picture become transparent
+            Bitmap picture = new Bitmap(pictureBox1.Image);
+            picture.MakeTransparent(Color.White);
+            pictureBox1.Image = picture;
+            pictureBox1.BackColor = Theme.Background;
+
+            // the start button is a circle placed on the picture
+            button1.Parent = pictureBox1;
+            button1.Size = new Size(56, 56);
+            GraphicsPath circle = new GraphicsPath();
+            circle.AddEllipse(2, 2, 52, 52);
+            button1.Region = new Region(circle);
+            button1.FlatStyle = FlatStyle.Flat;
+            button1.FlatAppearance.BorderSize = 0;
+            button1.Font = Theme.Normal;
+            button1.Text = "OFF";
         }
 
         // Called for any error that was not expected: shows a message instead of closing the application.
@@ -110,54 +148,99 @@ namespace Double_Slit_Experiment
 
             timer1.Stop();
             button1.BackColor = Color.Red;
+            button1.Text = "OFF";
             MessageBox.Show(e.Exception.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
-        // Places the controls under the simulation, on two columns, so everything fits on the monitor.
+        // Places everything in the window: the experiment and the graph on top, the controls and the data below.
         void PlaceControls()
         {
-            int col1 = panel1.Left;             // first column
-            int col2 = panel1.Left + 360;       // second column
+            this.AutoScrollPosition = new Point(0, 0);
 
-            // first row: number of slits and the Colors button
-            int row1 = panel1.Bottom + 4;
+            // the content is 1240 pixels wide and it stays in the middle of the window
+            int x = (this.ClientSize.Width - 1240) / 2;
+            if (x < 10)
+            {
+                x = 10;
+            }
+            int y = 60;
+
+            // the generator, the experiment and the graph
+            pictureBox1.SetBounds(x, y, 111, panel1.Height);
+            button1.Location = new Point(27, 210);          // measured from the corner of the picture
+            panel1.Location = new Point(x + 111, y);
+            panel2.SetBounds(x + 842, y, 398, panel1.Height);
+
+            // the two cards under them
+            controlsCard = new Rectangle(x, panel1.Bottom + 12, 822, 156);
+            dataCard = new Rectangle(x + 842, panel1.Bottom + 12, 398, 156);
+            int top = controlsCard.Top;
+
+            // first column: slits, particles and buttons
             groupBox1.Text = "Number of slits";
-            groupBox1.SetBounds(col1, row1, 330, 50);
-            groupBox1.BringToFront();
-
-            // the radio buttons are inside the group box, so their position is measured from its corner
-            radioButton1.AutoSize = true;
-            radioButton2.AutoSize = true;
-            radioButton1.Location = new Point(15, 20);
-            radioButton2.Location = new Point(140, 20);
-
-            button2.SetBounds(col2, row1 + 12, 100, 34);
-
-            // the Reset button and the Particles check box, next to the Colors button
+            groupBox1.SetBounds(x + 16, top + 8, 240, 54);
+            radioButton1.AutoSize = false;
+            radioButton2.AutoSize = false;
+            radioButton1.SetBounds(16, 22, 90, 24);         // measured from the corner of the group box
+            radioButton2.SetBounds(124, 22, 90, 24);
+            checkBox1.Parent = this;
+            checkBox1.AutoSize = false;
+            checkBox1.Text = "Particles";
+            checkBox1.SetBounds(x + 32, top + 72, 120, 24);
+            button2.SetBounds(x + 16, top + 108, 112, 34);
             button3.Parent = this;
             button3.Text = "Reset";
-            button3.SetBounds(col2 + 110, row1 + 12, 100, 34);
-            checkBox1.Parent = this;
-            checkBox1.AutoSize = true;
-            checkBox1.Text = "Particles";
-            checkBox1.Location = new Point(col2 + 225, row1 + 18);
+            button3.SetBounds(x + 144, top + 108, 112, 34);
 
-            // second row: speed and slit width
-            int row2 = row1 + 58;
-            label1.Location = new Point(col1, row2);
-            trackBar1.SetBounds(col1, row2 + 22, 330, 45);
-            label4.Location = new Point(col2, row2);
-            trackBar3.SetBounds(col2, row2 + 22, 330, 45);
+            // second column: speed and wavelength
+            label1.Location = new Point(x + 290, top + 10);
+            trackBar1.SetBounds(x + 282, top + 32, 255, 45);
+            label2.Location = new Point(x + 290, top + 82);
+            trackBar2.SetBounds(x + 282, top + 104, 255, 45);
 
-            // third row: wavelength and slit distance
-            int row3 = row2 + 70;
-            label2.Location = new Point(col1, row3);
-            trackBar2.SetBounds(col1, row3 + 22, 330, 45);
-            label5.Location = new Point(col2, row3);
-            trackBar4.SetBounds(col2, row3 + 22, 330, 45);
+            // third column: slit width and slit distance
+            label4.Location = new Point(x + 562, top + 10);
+            trackBar3.SetBounds(x + 554, top + 32, 255, 45);
+            label5.Location = new Point(x + 562, top + 82);
+            trackBar4.SetBounds(x + 554, top + 104, 255, 45);
 
-            // if the monitor is still too small, the form gets scroll bars
+            label3.AutoSize = true;
+            label3.Location = new Point(dataCard.Left + 16, top + 10);
+
+            // if the monitor is too small, the form gets scroll bars
             this.AutoScroll = true;
+            this.Invalidate();
+        }
+
+        // the window has a new size: everything is placed again in the middle
+        private void Form1_Resize(object sender, EventArgs e)
+        {
+            PlaceControls();
+        }
+
+        // Draws the title, the names of the parts and the two cards.
+        private void Form1_Paint(object sender, PaintEventArgs e)
+        {
+            Graphics g = e.Graphics;
+            SolidBrush textBrush = new SolidBrush(Theme.Text);
+            SolidBrush softBrush = new SolidBrush(Theme.SoftText);
+            SolidBrush cardBrush = new SolidBrush(Theme.Card);
+            Pen linePen = new Pen(Theme.Line, 1);
+
+            g.DrawString("Double Slit Experiment", Theme.Title, textBrush, pictureBox1.Left - 4, 12);
+            g.DrawString("Slits", Theme.Normal, softBrush, panel1.Left + panel1.Width * 2 / 5 - 12, 36);
+            g.DrawString("Screen", Theme.Normal, softBrush, panel1.Right - 56, 36);
+            g.DrawString("Light on the screen", Theme.Normal, softBrush, panel2.Left, 36);
+
+            g.FillRectangle(cardBrush, controlsCard);
+            g.DrawRectangle(linePen, controlsCard);
+            g.FillRectangle(cardBrush, dataCard);
+            g.DrawRectangle(linePen, dataCard);
+
+            textBrush.Dispose();
+            softBrush.Dispose();
+            cardBrush.Dispose();
+            linePen.Dispose();
         }
 
         private void button1_Click(object sender, EventArgs e)
@@ -165,16 +248,17 @@ namespace Double_Slit_Experiment
             if (button1.BackColor == Color.Red)
             {
                 button1.BackColor = Color.LightGreen;
+                button1.Text = "ON";
                 clock.Restart();
                 timer1.Start();
             }
             else
             {
                 button1.BackColor = Color.Red;
+                button1.Text = "OFF";
                 timer1.Stop();
             }
         }
-
         private void button2_Click(object sender, EventArgs e)
         {
             colorDialog1.Color = waveColor;

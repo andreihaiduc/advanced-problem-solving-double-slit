@@ -65,6 +65,7 @@
     <Compile Include="UI\GraphRenderer.cs" />
     <Compile Include="UI\LightColor.cs" />
     <Compile Include="UI\SimulationRenderer.cs" />
+    <Compile Include="UI\Themes.cs" />
     <EmbeddedResource Include="UI\Form1.resx">
       <DependentUpon>Form1.cs</DependentUpon>
     </EmbeddedResource>
