@@ -1,4 +1,4 @@
 <Solution>
-  <Project Path="../../../../../../../../Haiduc Andrei/C#Proiecte/Double_Slit_Experiment/DoubleSlit.Tests/DoubleSlit.Tests.csproj" Id="d8bb418b-4841-4588-951c-d74c337d796c" />
-  <Project Path="../../../../../../../../Haiduc Andrei/C#Proiecte/Double_Slit_Experiment/Double_Slit_Experiment/Double_Slit_Experiment.csproj" Id="ecf69611-e383-4db0-a54f-8eb343716189" />
+  <Project Path="DoubleSlit.Tests/DoubleSlit.Tests.csproj" Id="d8bb418b-4841-4588-951c-d74c337d796c" />
+  <Project Path="Double_Slit_Experiment/Double_Slit_Experiment.csproj" Id="ecf69611-e383-4db0-a54f-8eb343716189" />
 </Solution>
