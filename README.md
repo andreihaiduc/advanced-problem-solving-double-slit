@@ -153,10 +153,13 @@ It needs Windows 10 or 11 and .NET Framework 4.7.2 or newer, which is usually al
 **Steps**
 
 1. On the GitHub page press **Code > Download ZIP**.
-2. Right click the ZIP > **Properties** > **Unblock** (if it appears) > **OK**, then extract it.
-3. Open `Double_Slit_Experiment.slnx` in Visual Studio.
+2. **Before extracting**, right click the ZIP > **Properties** > tick **Unblock** > **OK**. Then extract it.
+3. Open `Double_Slit_Experiment.slnx` in Visual Studio. If it asks, press **Trust and Continue**.
 4. In Solution Explorer, right click the `Double_Slit_Experiment` project > **Set as Startup Project**.
 5. Press **F5**.
+
+If the build fails with *"Couldn't process file ... mark of the web"*, the ZIP was not unblocked.
+Delete the extracted folder and repeat step 2.
 
 ## How to use
 
