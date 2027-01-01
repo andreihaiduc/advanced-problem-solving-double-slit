@@ -135,7 +135,7 @@ The sliders and the simulation use the same limits, written in a single file, `V
 
 ### Run the application without Visual Studio
 
-1. Download `Double_Slit_Experiment_v1.0.zip` from the [latest release](https://github.com/andreihaiduc/advanced-problem-solving-double-slit/releases/latest).
+1. Download `Double_Slit_Experiment.zip` from the [latest release](https://github.com/andreihaiduc/advanced-problem-solving-double-slit/releases/latest).
 2. Right click the ZIP > **Properties** > **Unblock** (if it appears) > **OK**, then extract it.
 3. Double click `Double_Slit_Experiment.exe`. If Windows shows a warning, press **More info > Run anyway**.
 
