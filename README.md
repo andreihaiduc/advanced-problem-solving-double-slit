@@ -11,6 +11,7 @@ The user changes the light and the slits and sees the result on the screen in re
 | **Assignment** | 0 |
 | **Technologies** | C#, Windows Forms, .NET Framework 4.7.2, MSTest |
 | **Documentation** | [Documentation and user manual (PDF)](docs/Double_Slit_Documentation.pdf) |
+| **Download** | [Ready-to-run application](https://github.com/andreihaiduc/advanced-problem-solving-double-slit/releases/latest) |
 
 | | 2 slits | 3 slits |
 |---|---|---|
@@ -132,6 +133,16 @@ The sliders and the simulation use the same limits, written in a single file, `V
 
 ## Installation
 
+### Run the application without Visual Studio
+
+1. Download `Double_Slit_Experiment_v1.0.zip` from the [latest release](https://github.com/andreihaiduc/advanced-problem-solving-double-slit/releases/latest).
+2. Right click the ZIP > **Properties** > **Unblock** (if it appears) > **OK**, then extract it.
+3. Double click `Double_Slit_Experiment.exe`. If Windows shows a warning, press **More info > Run anyway**.
+
+It needs Windows 10 or 11 and .NET Framework 4.7.2 or newer, which is usually already installed.
+
+### Build it from the source code
+
 **Requirements**
 
 - Windows 10 or 11
@@ -216,4 +227,4 @@ The full documentation is in [Double_Slit_Documentation.pdf](docs/Double_Slit_Do
 - [x] Unit and integration tests
 - [x] Code coverage report
 - [x] Function documentation and user manual
-- [ ] Release with the ready-to-run application
+- [x] Release with the ready-to-run application
