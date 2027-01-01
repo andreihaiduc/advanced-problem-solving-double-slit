@@ -7,6 +7,7 @@ using System.Windows.Forms;
 
 namespace Double_Slit_Experiment
 {
+    /// The window: reacts to the buttons and the sliders and shows the result.
     public partial class Form1 : Form
     {
         WaveSimulation simulation = new WaveSimulation();   // the business logic for waves
@@ -23,6 +24,7 @@ namespace Double_Slit_Experiment
 
         string lastError = "";                              // the last error message shown to the user
 
+        /// Creates the window, the simulations and the classes that draw them.
         public Form1()
         {
             InitializeComponent();
@@ -34,6 +36,7 @@ namespace Double_Slit_Experiment
             this.StartPosition = FormStartPosition.CenterScreen;
         }
 
+        /// Prepares the controls when the window opens.
         private void Form1_Load(object sender, EventArgs e)
         {
             // double buffering on the panels (makes the drawings and the animations smoother)
@@ -94,7 +97,7 @@ namespace Double_Slit_Experiment
             PlaceControls();
         }
 
-        // Sets the colors and the fonts of all the controls.
+        /// Sets the colors and the fonts of all the controls.
         void ApplyTheme()
         {
             this.Text = "Double Slit Experiment";
@@ -136,7 +139,7 @@ namespace Double_Slit_Experiment
             button1.Text = "OFF";
         }
 
-        // Called for any error that was not expected: shows a message instead of closing the application.
+        /// Called for any error that was not expected: shows a message instead of closing the application.
         void ShowError(object sender, System.Threading.ThreadExceptionEventArgs e)
         {
             // the same error is shown only once, even if it comes back at every frame
@@ -152,7 +155,8 @@ namespace Double_Slit_Experiment
             MessageBox.Show(e.Exception.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
         }
 
-        // Places everything in the window: the experiment and the graph on top, the controls and the data below.
+        /// Places everything in the window: the experiment and the graph on top, the controls and the data below.
+
         void PlaceControls()
         {
             this.AutoScrollPosition = new Point(0, 0);
@@ -212,13 +216,13 @@ namespace Double_Slit_Experiment
             this.Invalidate();
         }
 
-        // the window has a new size: everything is placed again in the middle
+        /// The window has a new size: everything is placed again in the middle.
         private void Form1_Resize(object sender, EventArgs e)
         {
             PlaceControls();
         }
 
-        // Draws the title, the names of the parts and the two cards.
+        /// Draws the title, the names of the parts and the two cards.
         private void Form1_Paint(object sender, PaintEventArgs e)
         {
             Graphics g = e.Graphics;
@@ -243,6 +247,7 @@ namespace Double_Slit_Experiment
             linePen.Dispose();
         }
 
+        /// The ON / OFF button: starts or stops the light.
         private void button1_Click(object sender, EventArgs e)
         {
             if (button1.BackColor == Color.Red)
@@ -259,6 +264,8 @@ namespace Double_Slit_Experiment
                 timer1.Stop();
             }
         }
+
+        /// The Colors button: changes the color of the light.
         private void button2_Click(object sender, EventArgs e)
         {
             colorDialog1.Color = waveColor;
@@ -272,6 +279,7 @@ namespace Double_Slit_Experiment
             }
         }
 
+        /// The speed slider was moved.
         private void trackBar1_Scroll(object sender, EventArgs e)
         {
             // the position of the slider, from 0 to 1, becomes a speed between the two limits
@@ -280,7 +288,7 @@ namespace Double_Slit_Experiment
             ShowSpeed();
         }
 
-        // Waves are measured in periods per second, photons in photons per second.
+        /// Waves are measured in periods per second, photons in photons per second.
         void ShowSpeed()
         {
             if (particleMode)
@@ -293,7 +301,7 @@ namespace Double_Slit_Experiment
             }
         }
 
-        // switches between waves and photons
+        /// Switches between waves and photons.
         private void checkBox1_CheckedChanged(object sender, EventArgs e)
         {
             particleMode = checkBox1.Checked;
@@ -302,7 +310,7 @@ namespace Double_Slit_Experiment
             panel2.Invalidate();
         }
 
-        // the Reset button: the experiment starts again
+        /// The Reset button: the experiment starts again.
         private void button3_Click(object sender, EventArgs e)
         {
             simulation.Reset();
@@ -311,7 +319,7 @@ namespace Double_Slit_Experiment
             panel2.Invalidate();
         }
 
-        // while the slider is dragged, only the text changes
+        /// The wavelength slider was moved. While it is dragged, only the text changes.
         private void trackBar2_Scroll(object sender, EventArgs e)
         {
             label2.Text = "Wavelength: " + trackBar2.Value + " nm";
@@ -321,13 +329,13 @@ namespace Double_Slit_Experiment
             }
         }
 
-        // when the mouse is released, the waves are recomputed once
+        /// The mouse was released on the wavelength slider: the waves are recomputed once.
         private void trackBar2_MouseUp(object sender, MouseEventArgs e)
         {
             ChangeWavelength();
         }
 
-        // Reads the wavelength and sends it to the simulation.
+        /// Reads the wavelength and sends it to the simulation.
         void ChangeWavelength()
         {
             simulation.SetWavelength(LightConverter.NmToPixels(trackBar2.Value));
@@ -336,6 +344,7 @@ namespace Double_Slit_Experiment
             RefreshAll();
         }
 
+        /// The slit width slider was moved.
         private void trackBar3_Scroll(object sender, EventArgs e)
         {
             label4.Text = "Slit width: " + trackBar3.Value + " px";
@@ -345,6 +354,7 @@ namespace Double_Slit_Experiment
             }
         }
 
+        /// The slit distance slider was moved.
         private void trackBar4_Scroll(object sender, EventArgs e)
         {
             label5.Text = "Slit distance: " + trackBar4.Value + " px";
@@ -354,19 +364,19 @@ namespace Double_Slit_Experiment
             }
         }
 
-        // the mouse was released on the slit width or on the slit distance slider
+        /// The mouse was released on the slit width or on the slit distance slider.
         private void Slits_MouseUp(object sender, MouseEventArgs e)
         {
             ChangeSlits();
         }
 
-        // the user chose 2 slits or 3 slits
+        /// The user chose 2 slits or 3 slits.
         private void Slits_CheckedChanged(object sender, EventArgs e)
         {
             ChangeSlits();
         }
 
-        // Reads the controls and sends the values to the simulation.
+        /// Reads the slit controls and sends the values to the simulation.
         void ChangeSlits()
         {
             int count = 3;
@@ -378,7 +388,7 @@ namespace Double_Slit_Experiment
             RefreshAll();
         }
 
-        // Called after a parameter changed: the old photons do not match the new waves anymore.
+        /// Called after a parameter changed: the old photons do not match the new waves anymore.
         void RefreshAll()
         {
             particles.Reset();
@@ -387,6 +397,7 @@ namespace Double_Slit_Experiment
             panel2.Invalidate();
         }
 
+        /// Called about 60 times per second: moves the light and redraws.
         private void timer1_Tick(object sender, EventArgs e)
         {
             // advance by the real elapsed time, not by a fixed step -> smooth motion
@@ -408,6 +419,7 @@ namespace Double_Slit_Experiment
             panel2.Invalidate();    // redraw the graph
         }
 
+        /// Draws the experiment.
         private void panel1_Paint(object sender, PaintEventArgs e)
         {
             int w = panel1.ClientSize.Width;
@@ -429,12 +441,13 @@ namespace Double_Slit_Experiment
             renderer.Draw(e.Graphics, particleMode);
         }
 
+        /// Draws the graph.
         private void panel2_Paint(object sender, PaintEventArgs e)
         {
             graph.Draw(e.Graphics, panel2.ClientSize.Width, panel2.ClientSize.Height, waveColor, particleMode);
         }
 
-        // Writes the technical data of the simulation under the graph.
+        /// Writes the technical data of the simulation in the right card.
         void UpdateInfo()
         {
             if (simulation.Width == 0)

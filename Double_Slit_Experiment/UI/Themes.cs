@@ -5,7 +5,7 @@ using System.Runtime.InteropServices;
 
 namespace Double_Slit_Experiment
 {
-    // The colors and the fonts of the window, in one single place.
+    /// The colors and the fonts of the window, in one single place.
     public static class Theme
     {
         public static readonly Color Background = Color.FromArgb(16, 20, 31);
@@ -18,7 +18,8 @@ namespace Double_Slit_Experiment
         public static readonly Font Small = new Font("Segoe UI", 8);
         public static readonly Font Title = new Font("Segoe UI", 15, FontStyle.Bold);
 
-        // Labels, sliders, radio buttons and check boxes.
+        /// Sets the colors of labels, sliders, radio buttons and check boxes.
+        /// @param control the control to change
         public static void Style(Control control)
         {
             control.Font = Normal;
@@ -26,7 +27,8 @@ namespace Double_Slit_Experiment
             control.BackColor = Card;
         }
 
-        // Flat buttons with a thin border.
+        /// Flat buttons with a thin border.
+        /// @param button the button to change
         public static void StyleButton(Button button)
         {
             Style(button);
@@ -36,11 +38,17 @@ namespace Double_Slit_Experiment
             button.FlatAppearance.MouseOverBackColor = Color.FromArgb(60, 74, 110);
         }
 
-        // Windows function that changes the look of a window.
+        /// Windows function that changes the look of a window.
+        /// @param window the window
+        /// @param attribute what is changed
+        /// @param value the new value
+        /// @param size the size of the value, in bytes
+        /// @return 0 if it worked
         [DllImport("dwmapi.dll")]
         static extern int DwmSetWindowAttribute(IntPtr window, int attribute, ref int value, int size);
 
-        // Colors the title bar like the rest of the window (Windows 11; older versions ignore it).
+        /// Colors the title bar like the rest of the window (Windows 11; older versions ignore it).
+        /// @param form the window
         public static void StyleTitleBar(Form form)
         {
             int barColor = ColorTranslator.ToWin32(Background);

@@ -6,7 +6,7 @@ using System.Threading.Tasks;
 
 namespace Double_Slit_Experiment
 {
-    // Draws the experiment: the waves or the photons, the barrier and the screen.
+    /// Draws the experiment: the waves or the photons, the barrier and the screen.
     public class SimulationRenderer
     {
         WaveSimulation simulation;
@@ -19,14 +19,17 @@ namespace Double_Slit_Experiment
         int backColor;                  // background color of the panel
         bool particleMode;              // false = waves, true = photons
 
+        /// @param simulation the waves
+        /// @param particles the photons
         public SimulationRenderer(WaveSimulation simulation, ParticleSimulation particles)
         {
             this.simulation = simulation;
             this.particles = particles;
         }
 
-        // Changes the color of the light and rebuilds the color table:
-        // 0 = black, 128 = zero field, 255 = maximum
+        /// Changes the color of the light and rebuilds the color table:
+        /// 0 = black, 128 = zero field, 255 = maximum.
+        /// @param newColor the new color
         public void SetColor(Color newColor)
         {
             color = newColor;
@@ -39,7 +42,10 @@ namespace Double_Slit_Experiment
             }
         }
 
-        // Prepares an image with the size of the panel.
+        /// Prepares an image with the size of the panel.
+        /// @param width the width, in pixels
+        /// @param height the height, in pixels
+        /// @param background the color around the glass
         public void Resize(int width, int height, Color background)
         {
             if (bitmap != null)
@@ -51,7 +57,9 @@ namespace Double_Slit_Experiment
             backColor = background.ToArgb();
         }
 
-        // Draws the experiment for the current moment.
+        /// Draws the experiment for the current moment.
+        /// @param target where to draw
+        /// @param showParticles false = waves, true = photons
         public void Draw(Graphics target, bool showParticles)
         {
             if (bitmap == null)
@@ -79,7 +87,8 @@ namespace Double_Slit_Experiment
             target.DrawImageUnscaled(bitmap, 0, 0);
         }
 
-        // One piece of wall above each slit and one piece after the last slit.
+        /// One piece of wall above each slit and one piece after the last slit.
+        /// @param g where to draw
         void DrawBarrier(Graphics g)
         {
             SolidBrush brush = new SolidBrush(Color.FromArgb(243, 217, 155));
@@ -94,7 +103,8 @@ namespace Double_Slit_Experiment
             brush.Dispose();
         }
 
-        // The photons that are flying.
+        /// The photons that are flying.
+        /// @param g where to draw
         void DrawPhotons(Graphics g)
         {
             g.SmoothingMode = SmoothingMode.AntiAlias;      // round photons
@@ -113,7 +123,8 @@ namespace Double_Slit_Experiment
             body.Dispose();
         }
 
-        // Outline of the screen (glass seen slightly from the side).
+        /// Outline of the screen (glass seen slightly from the side).
+        /// @param g where to draw
         void DrawGlass(Graphics g)
         {
             int w = simulation.Width;
@@ -131,7 +142,7 @@ namespace Double_Slit_Experiment
             pen.Dispose();
         }
 
-        // Turns the light computed by the simulation into an image.
+        /// Turns the light computed by the simulation into an image.
         void RenderFrame()
         {
             if (!particleMode)
@@ -172,7 +183,8 @@ namespace Double_Slit_Experiment
             }
         }
 
-        // Colors one row of pixels (row y).
+        /// Colors one row of pixels.
+        /// @param y the row
         void RenderRow(int y)
         {
             for (int x = 0; x < simulation.Width; x++)
@@ -193,8 +205,11 @@ namespace Double_Slit_Experiment
             }
         }
 
-        // Color of a pixel on the screen. The screen is drawn tilted:
-        // towards the right it gets shorter and darker, like a glass seen from the side.
+        /// Color of a pixel on the screen. The screen is drawn tilted:
+        /// towards the right it gets shorter and darker, like a glass seen from the side.
+        /// @param x the column
+        /// @param y the row
+        /// @return the color, as a number
         int ScreenPixel(int x, int y)
         {
             int h = simulation.Height;

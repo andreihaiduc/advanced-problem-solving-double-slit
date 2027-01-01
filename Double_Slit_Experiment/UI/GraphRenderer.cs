@@ -3,21 +3,27 @@ using System.Drawing.Drawing2D;
 
 namespace Double_Slit_Experiment
 {
-    // Draws the intensity graph from the right side of the window.
+    /// Draws the intensity graph from the right side of the window.
     public class GraphRenderer
     {
         WaveSimulation simulation;
         ParticleSimulation particles;
 
+        /// @param simulation the waves
+        /// @param particles the photons
         public GraphRenderer(WaveSimulation simulation, ParticleSimulation particles)
         {
             this.simulation = simulation;
             this.particles = particles;
         }
 
-        // Draws the light intensity on the screen as a graph.
-        // Each row of the screen is one point: more light = further to the right.
-        // gw and gh are the width and the height of the graph.
+        /// Draws the light on the screen as a graph.
+        /// Each row of the screen is one point: more light = further to the right.
+        /// @param g where to draw
+        /// @param gw the width of the graph
+        /// @param gh the height of the graph
+        /// @param color the color of the light
+        /// @param particleMode false = waves, true = photons
         public void Draw(Graphics g, int gw, int gh, Color color, bool particleMode)
         {
             float[] screenLight = simulation.ScreenLight;
@@ -116,7 +122,13 @@ namespace Double_Slit_Experiment
             softBrush.Dispose();
         }
 
-        // Bars = photons counted on the screen, line = what the wave predicts.
+        /// Bars = photons counted on the screen, line = what the wave predicts.
+        /// @param g where to draw
+        /// @param small the font
+        /// @param left where the graph starts
+        /// @param plotW the width of the graph
+        /// @param gh the height of the graph
+        /// @param color the color of the bars
         void DrawPhotonGraph(Graphics g, Font small, int left, int plotW, int gh, Color color)
         {
             int h = simulation.Height;

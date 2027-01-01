@@ -5,7 +5,9 @@ namespace Double_Slit_Experiment
     // Gives the color of the light for a wavelength.
     public static class LightColor
     {
-        // Color of the light for a wavelength between 380 and 750 nm
+        /// Color of the light. Throws an error outside 380 - 750 nm.
+        /// @param nm the wavelength, in nm
+        /// @return the color
         public static Color FromWavelength(int nm)
         {
             Validation.Check("Wavelength", nm, Validation.MinWavelength, Validation.MaxWavelength);
