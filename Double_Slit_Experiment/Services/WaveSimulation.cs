@@ -3,7 +3,7 @@ using System.Threading.Tasks;
 
 namespace Double_Slit_Experiment
 {
-    // The business logic: computes the light waves. It knows nothing about panels, buttons or colors.
+    /// The business logic: computes the light waves. It knows nothing about panels, buttons or colors.
     public class WaveSimulation
     {
         public const int BarrierWidth = 8;      // barrier thickness
@@ -55,6 +55,7 @@ namespace Double_Slit_Experiment
         float cosPhase, sinPhase;
         int x0;                         // first column after the barrier
 
+        /// Starts with the default parameters.
         public WaveSimulation()
         {
             Lambda = 26;
@@ -64,7 +65,9 @@ namespace Double_Slit_Experiment
             Speed = 1.3;
         }
 
-        // Changes the size of the simulated area.
+        /// Changes the size of the simulated area.
+        /// @param width the width, in pixels
+        /// @param height the height, in pixels
         public void SetSize(int width, int height)
         {
             Validation.Check("Panel width", width, Validation.MinWidth, Validation.MaxSize);
@@ -74,7 +77,8 @@ namespace Double_Slit_Experiment
             Prepare();
         }
 
-        // Changes the wavelength and keeps the light front in the same place.
+        /// Changes the wavelength and keeps the light front in the same place.
+        /// @param lambda the wavelength, in pixels
         public void SetWavelength(int lambda)
         {
             Validation.Check("Wavelength in pixels", lambda, Validation.MinLambda, Validation.MaxLambda);
@@ -84,7 +88,10 @@ namespace Double_Slit_Experiment
             Prepare();
         }
 
-        // Changes the slits.
+        /// Changes the slits.
+        /// @param count the number of slits
+        /// @param width the width of one slit, in pixels
+        /// @param distance the distance between the centers of two slits, in pixels
         public void SetSlits(int count, int width, int distance)
         {
             Validation.Check("Number of slits", count, Validation.MinSlits, Validation.MaxSlits);
@@ -96,32 +103,35 @@ namespace Double_Slit_Experiment
             Prepare();
         }
 
-        // Moves the light forward with the given time.
+        /// Moves the light forward.
+        /// @param seconds the time that passed
         public void Advance(double seconds)
         {
             Validation.Check("Time step", seconds, 0, Validation.MaxTimeStep);
             phase = phase + 2 * Maths.PI * Speed * seconds;
         }
 
-        // Starts the light again from the generator.
+        /// Starts the light again from the generator.
         public void Reset()
         {
             phase = 0;
         }
 
-        // Distance from the slits to the screen (L).
+        /// Distance from the slits to the screen (L).
+        /// @return the distance, in pixels
         public int DistanceToScreen()
         {
             return ScreenX - x0;
         }
 
-        // Fringe spacing: dy = lambda * L / d
+        /// Fringe spacing: dy = lambda * L / d.
+        /// @return the distance between two bright fringes, in pixels
         public double FringeSpacing()
         {
             return (double)Lambda * DistanceToScreen() / SlitDistance;
         }
 
-        // Computes everything that does not depend on time.
+        /// Computes everything that does not depend on time.
         void Prepare()
         {
             if (Width == 0 || Height == 0)
@@ -175,7 +185,8 @@ namespace Double_Slit_Experiment
             Busy = false;
         }
 
-        // Computes one row (y) of the wave behind the current slit (Huygens' principle).
+        /// Computes one row of the wave behind the current slit (Huygens' principle).
+        /// @param y the row
         void ComputeSlitRow(int y)
         {
             int center = SlitCenter[currentSlit];
@@ -206,7 +217,7 @@ namespace Double_Slit_Experiment
             }
         }
 
-        // Finds the maximum light on the screen and counts the bright fringes.
+        /// Finds the maximum light on the screen and counts the bright fringes.
         void MeasureScreen()
         {
             double[] light = new double[Height];
@@ -247,7 +258,7 @@ namespace Double_Slit_Experiment
             }
         }
 
-        // Computes the light for the current moment: ScreenLight and Brightness.
+        /// Computes the light for the current moment: ScreenLight and Brightness.
         public void ComputeFrame()
         {
             if (ScreenLight == null)
@@ -275,7 +286,8 @@ namespace Double_Slit_Experiment
             Parallel.For(0, Height, ComputeWaveRow);
         }
 
-        // Computes the brightness for one row of pixels (row y).
+        /// Computes the brightness for one row of pixels.
+        /// @param y the row
         void ComputeWaveRow(int y)
         {
             for (int x = 0; x < ScreenX; x++)
@@ -314,7 +326,9 @@ namespace Double_Slit_Experiment
             }
         }
 
-        // 0 = the light has not arrived yet, 1 = it has; smooth transition over one wavelength
+        /// Shows if the light has arrived, with a smooth transition over one wavelength.
+        /// @param d how far the light has passed the point, in pixels
+        /// @return 0 = the light has not arrived yet, 1 = it has
         double Front(double d)
         {
             double t = d / Lambda;

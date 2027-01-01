@@ -1,9 +1,11 @@
 ﻿namespace Double_Slit_Experiment
 {
-    // Converts a wavelength in nm into pixels.
+    /// Converts a wavelength from nm into pixels, so that it is visible.
     public static class LightConverter
     {
-        // Converts the wavelength from nm to pixels: 380 nm -> 20 px, 750 nm -> 80 px
+        /// 380 nm gives 20 px and 750 nm gives 80 px. Throws an error outside these limits.
+        /// @param nm the wavelength, in nm
+        /// @return the wavelength, in pixels
         public static int NmToPixels(int nm)
         {
             Validation.Check("Wavelength", nm, Validation.MinWavelength, Validation.MaxWavelength);

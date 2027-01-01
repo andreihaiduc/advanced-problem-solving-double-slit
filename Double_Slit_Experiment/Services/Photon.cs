@@ -1,6 +1,6 @@
 ﻿namespace Double_Slit_Experiment
 {
-    // One photon that flies from the generator to the screen.
+    /// One photon that flies from the generator to the screen.
     public class Photon
     {
         public double X;        // where it is now

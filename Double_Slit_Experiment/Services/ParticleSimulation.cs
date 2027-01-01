@@ -3,8 +3,8 @@ using System.Collections.Generic;
 
 namespace Double_Slit_Experiment
 {
-    // The business logic for the particle mode: photons sent one by one.
-    // Where a photon lands is random, but the chance of each row is given by the wave.
+    /// The business logic for the particle mode: photons sent one by one.
+    /// Where a photon lands is random, but the chance of each row is given by the wave.
     public class ParticleSimulation
     {
         public const int MaxPhotons = 3000;     // the experiment stops after this many photons
@@ -21,6 +21,10 @@ namespace Double_Slit_Experiment
         public List<int> HitY { get; private set; }         // column on the screen and row
         public int[] Bins { get; private set; }             // how many photons hit each group of rows
 
+
+        /// Prepares the experiment.
+        /// @param waves the wave simulation that gives the chance of each row
+        /// @param seed the start of the random numbers
         public ParticleSimulation(WaveSimulation waves, int seed)
         {
             if (waves == null)
@@ -32,7 +36,7 @@ namespace Double_Slit_Experiment
             Reset();
         }
 
-        // Removes all the photons and starts again.
+        /// Removes all the photons and starts again.
         public void Reset()
         {
             waiting = 0;
@@ -43,13 +47,15 @@ namespace Double_Slit_Experiment
             Bins = new int[waves.Height / BinSize + 1];
         }
 
-        // How many photons leave the generator in one second.
+        /// How many photons leave the generator in one second.
+        /// @return the number of photons
         public double PhotonsPerSecond()
         {
             return 40 * waves.Speed;
         }
 
-        // Sends new photons and moves the ones that are flying.
+        /// Sends new photons and moves the ones that are flying.
+        /// @param seconds the time that passed
         public void Advance(double seconds)
         {
             Validation.Check("Time step", seconds, 0, Validation.MaxTimeStep);
@@ -83,7 +89,7 @@ namespace Double_Slit_Experiment
             }
         }
 
-        // Creates a photon at the generator.
+        /// Creates a photon at the generator.
         void SendPhoton()
         {
             int slit = (int)(random.Next() * waves.SlitCount);
@@ -98,8 +104,9 @@ namespace Double_Slit_Experiment
             sent++;
         }
 
-        // Chooses the row where the photon lands.
-        // We try random rows; a row with more light is accepted more often.
+        /// Chooses the row where the photon lands.
+        /// We try random rows; a row with more light is accepted more often.
+        /// @return the row
         int ChooseRow()
         {
             int y = (int)(random.Next() * waves.Height);
@@ -110,7 +117,9 @@ namespace Double_Slit_Experiment
             return y;
         }
 
-        // Moves a photon to the right: straight to the slit, then towards its row on the screen.
+        /// Moves a photon to the right: straight to the slit, then towards its row on the screen.
+        /// @param p the photon
+        /// @param distance how far it moves, in pixels
         void MovePhoton(Photon p, double distance)
         {
             p.X = p.X + distance;
@@ -122,7 +131,9 @@ namespace Double_Slit_Experiment
             }
         }
 
-        // Length of a bar in the graph. 1 = as many photons as the wave predicts for the brightest row.
+        /// Length of a bar in the graph.
+        /// @param bin the number of the bar
+        /// @return 1 = as many photons as the wave predicts for the brightest row
         public double BarLength(int bin)
         {
             if (waves.Pattern == null)

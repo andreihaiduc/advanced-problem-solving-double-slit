@@ -2,8 +2,8 @@
 
 namespace Double_Slit_Experiment
 {
-    // The allowed values for all the parameters, in one single place.
-    // The sliders and the simulation use the same limits.
+    /// The allowed values for all the parameters, in one single place.
+    /// The sliders and the simulation use the same limits.
     public static class Validation
     {
         // light
@@ -31,7 +31,11 @@ namespace Double_Slit_Experiment
         // the time between two frames (seconds)
         public const double MaxTimeStep = 1;
 
-        // Throws an error with a clear message if the value is not between min and max.
+        /// Throws an error with a clear message if the value is not between min and max.
+        /// @param name the name shown in the message
+        /// @param value the value to check
+        /// @param min the smallest allowed value
+        /// @param max the biggest allowed value
         public static void Check(string name, double value, double min, double max)
         {
             // NaN (not a number) is not between any limits, so it needs its own test
