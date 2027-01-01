@@ -10,6 +10,7 @@ The user changes the light and the slits and sees the result on the screen in re
 | **Student** | Haiduc Andrei Ioan |
 | **Assignment** | 0 |
 | **Technologies** | C#, Windows Forms, .NET Framework 4.7.2, MSTest |
+| **Documentation** | [Documentation and user manual (PDF)](docs/Double_Slit_Documentation.pdf) |
 
 | | 2 slits | 3 slits |
 |---|---|---|
@@ -27,7 +28,8 @@ The user changes the light and the slits and sees the result on the screen in re
 7. [How to use](#how-to-use)
 8. [Tests](#tests)
 9. [Code coverage](#code-coverage)
-10. [Project status](#project-status)
+10. [Documentation](#documentation)
+11. [Project status](#project-status)
 
 ## Features
 
@@ -92,27 +94,28 @@ The maths layer is written from scratch:
 ```text
 Double_Slit_Experiment.slnx
 ├── Double_Slit_Experiment
-│   ├── Program.cs                   starts the application
+│   ├── Program.cs                     starts the application
 │   ├── UI
-│   │   ├── Form1.cs                 window, buttons and sliders
-│   │   ├── SimulationRenderer.cs    draws the waves and the photons
-│   │   ├── GraphRenderer.cs         draws the intensity graph
-│   │   ├── LightColor.cs            wavelength to color
-│   │   └── Themes.cs                colors and fonts of the window
+│   │   ├── Form1.cs                   window, buttons and sliders
+│   │   ├── SimulationRenderer.cs      draws the waves and the photons
+│   │   ├── GraphRenderer.cs           draws the intensity graph
+│   │   ├── LightColor.cs              wavelength to color
+│   │   └── Themes.cs                  colors and fonts of the window
 │   ├── Services
-│   │   ├── WaveSimulation.cs        waves and interference
-│   │   ├── ParticleSimulation.cs    photons sent one by one
-│   │   ├── Photon.cs                data of one photon
-│   │   ├── LightConverter.cs        wavelength to pixels
-│   │   └── Validation.cs            allowed values for all parameters
+│   │   ├── WaveSimulation.cs          waves and interference
+│   │   ├── ParticleSimulation.cs      photons sent one by one
+│   │   ├── Photon.cs                  data of one photon
+│   │   ├── LightConverter.cs          wavelength to pixels
+│   │   └── Validation.cs              allowed values for all parameters
 │   └── Maths
 │       ├── Maths.cs
 │       ├── Complex.cs
 │       └── RandomGenerator.cs
-├── DoubleSlit.Tests                 one test file for each logic class
-├── coverage.runsettings             settings for the code coverage
+├── DoubleSlit.Tests                   one test file for each logic class
+├── coverage.runsettings               settings for the code coverage
 └── docs
-    ├── coverage                     code coverage report
+    ├── Double_Slit_Documentation.pdf  documentation and user manual
+    ├── coverage                       code coverage report
     └── screenshots
 ```
 
@@ -153,6 +156,8 @@ The sliders and the simulation use the same limits, written in a single file, `V
 4. Tick **Particles** to see single photons.
 5. **Colors** changes the color of the light, **Reset** starts the experiment again.
 
+The full user manual, with screenshots for each step, is in the [documentation](docs/Double_Slit_Documentation.pdf).
+
 ## Tests
 
 The project has 85 tests, written with MSTest: 81 unit tests and 4 integration tests.
@@ -192,6 +197,15 @@ To measure it again:
 1. **Test > Configure Run Settings > Select Solution Wide runsettings File** and choose `coverage.runsettings`.
 2. **Test > Analyze Code Coverage for All Tests**.
 
+## Documentation
+
+The full documentation is in [Double_Slit_Documentation.pdf](docs/Double_Slit_Documentation.pdf). It contains:
+
+- the user manual, step by step, with screenshots
+- how the simulation works and the formulas behind it
+- the architecture, the validation and the tests
+- the description of all the functions
+
 ## Project status
 
 - [x] Wave simulation
@@ -201,5 +215,5 @@ To measure it again:
 - [x] Validation of all input data
 - [x] Unit and integration tests
 - [x] Code coverage report
-- [ ] Function documentation and user manual
+- [x] Function documentation and user manual
 - [ ] Release with the ready-to-run application
